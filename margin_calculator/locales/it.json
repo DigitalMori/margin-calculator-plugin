@@ -1,0 +1,20 @@
+{
+  "Margin calculator": "Calcolatore di margine",
+  "Use the margin calculator": "Usare il calcolatore di margine",
+  "Break-even price, net profit and VAT payable": "Prezzo di pareggio, guadagno netto e IVA da versare",
+  "List price (VAT included)": "Prezzo di listino (IVA inclusa)",
+  "List price (VAT excluded)": "Prezzo di listino (IVA esclusa)",
+  "Supplier discount (%)": "Sconto fornitore (%)",
+  "VAT rate (%)": "Aliquota IVA (%)",
+  "Selling price (VAT included, optional)": "Prezzo di vendita (IVA inclusa, facoltativo)",
+  "Selling price (VAT excluded)": "Prezzo di vendita (IVA esclusa)",
+  "Supplier cost (VAT excluded)": "Costo fornitore (IVA esclusa)",
+  "Break-even price (VAT included)": "Prezzo di pareggio (IVA inclusa)",
+  "Customer discount (%)": "Sconto al cliente (%)",
+  "Net profit": "Guadagno netto",
+  "VAT payable": "IVA da versare",
+  "Enter a valid list price.": "Inserisci un prezzo di listino valido.",
+  "The discount must be between 0 and 100.": "Lo sconto deve essere compreso tra 0 e 100.",
+  "The VAT rate cannot be negative.": "L'aliquota IVA non può essere negativa.",
+  "The selling price cannot be negative.": "Il prezzo di vendita non può essere negativo."
+}

@@ -47,3 +47,15 @@ def test_unknown_page_is_404(enabled):
 def test_disabled_plugin_page_is_404(monkeypatch):
     monkeypatch.setattr(plugin_manager.registry, "is_enabled", lambda plugin_id, session=None: False)
     assert client.get(PAGE_URL, headers=ADMIN_HEADERS).status_code == 404
+
+
+def test_italian_catalog_translates_every_message():
+    import json
+    from pathlib import Path
+    from app.core.i18n import get_translator
+
+    catalog = json.loads((Path(__file__).resolve().parents[1] / "margin_calculator/locales/it.json").read_text("utf-8"))
+    translate = get_translator("it")
+    assert translate("Margin calculator") == "Calcolatore di margine"
+    assert all(translate(msgid) == msgstr for msgid, msgstr in catalog.items())
+    assert get_translator("en")("Margin calculator") == "Margin calculator"
