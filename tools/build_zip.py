@@ -11,6 +11,7 @@ text, as in a GitHub secret) or from --key (PEM file).
 import argparse
 import hashlib
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -33,11 +34,23 @@ def manifest_digest(directory: Path) -> str:
     return hashlib.sha256("\n".join(entries).encode("utf-8")).hexdigest()
 
 
+def normalize_pem(text: str) -> bytes:
+    """Rebuild a well-formed PEM from text pasted with lost newlines, literal "\\n" or missing header lines."""
+    body = text.replace("\\n", "\n")
+    body = re.sub(r"-----(BEGIN|END)[A-Z ]*-----", "", body)
+    body = re.sub(r"\s+", "", body)
+    lines = [body[i:i + 64] for i in range(0, len(body), 64)]
+    return ("-----BEGIN PRIVATE KEY-----\n" + "\n".join(lines) + "\n-----END PRIVATE KEY-----\n").encode()
+
+
 def load_key(key_path: str | None) -> ed25519.Ed25519PrivateKey:
-    pem = Path(key_path).read_bytes() if key_path else os.environ.get("PLUGIN_SIGNING_KEY", "").encode()
-    if not pem.strip():
+    raw = Path(key_path).read_text() if key_path else os.environ.get("PLUGIN_SIGNING_KEY", "")
+    if not raw.strip():
         sys.exit("Private key missing: set PLUGIN_SIGNING_KEY or pass --key.")
-    key = serialization.load_pem_private_key(pem, password=None)
+    try:
+        key = serialization.load_pem_private_key(normalize_pem(raw), password=None)
+    except ValueError:
+        sys.exit("PLUGIN_SIGNING_KEY is not a valid PEM private key: paste the whole content of plugin_signing_key.pem.")
     if not isinstance(key, ed25519.Ed25519PrivateKey):
         sys.exit("The private key must be an Ed25519 key (manage.py plugins keygen).")
     return key
