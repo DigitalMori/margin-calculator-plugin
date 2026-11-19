@@ -38,37 +38,58 @@
 
 <script nonce="{{ script_nonce() }}">
   (function () {
-    const ids = { list_price: "mcListPrice", discount: "mcDiscount", vat: "mcVat", selling_price: "mcSellingPrice" };
+    const ids = { list: "mcListPrice", discount: "mcDiscount", vat: "mcVat", sell: "mcSellingPrice" };
     const errorEl = document.getElementById("mcError");
     const cells = document.querySelectorAll("#mcResults [data-k]");
-    let timer = null;
-    let seq = 0;
+    const MSG_LIST = "{{ _('Enter a valid list price.') }}";
+    const MSG_DISCOUNT = "{{ _('The discount must be between 0 and 100.') }}";
+    const MSG_VAT = "{{ _('The VAT rate cannot be negative.') }}";
+    const MSG_SELL = "{{ _('The selling price cannot be negative.') }}";
+
+    // "1.234,56" / "12,5" / "12.5" -> number, null when empty, NaN when invalid.
+    const parse = (raw) => {
+      const v = raw.trim().replace(/\s/g, "").replace(",", ".");
+      if (v === "") return null;
+      return /^-?\d*\.?\d+$/.test(v) ? Number(v) : NaN;
+    };
+    const round2 = (n) => { const r = Math.round((Math.abs(n) + Number.EPSILON) * 100) / 100 * Math.sign(n); return r === 0 ? 0 : r; };
+    const fmt = (n) => round2(n).toFixed(2);
+
+    function calculate(list, discount, vat, sell) {
+      const mult = 1 + vat / 100;
+      const listExc = list / mult;
+      const costExc = listExc * (1 - discount / 100);
+      const costInc = costExc * mult;
+      const out = { list_price_exc_vat: fmt(listExc), supplier_cost_exc_vat: fmt(costExc), break_even_price_inc_vat: fmt(costInc) };
+      if (sell !== null) {
+        const sellExc = sell / mult;
+        out.selling_price_exc_vat = fmt(sellExc);
+        out.net_profit = fmt(sellExc - costExc);
+        out.net_vat_payable = fmt((sell - sellExc) - (costInc - costExc));
+        out.customer_discount_percent = list > 0 ? fmt((1 - sell / list) * 100) : "0.00";
+      }
+      return out;
+    }
 
     const show = (data) => cells.forEach((c) => { c.textContent = data && data[c.dataset.k] != null ? data[c.dataset.k] : "-"; });
     const fail = (msg) => { errorEl.textContent = msg || ""; errorEl.classList.toggle("hidden", !msg); show(null); };
 
-    async function run() {
-      const params = new URLSearchParams();
-      for (const [key, id] of Object.entries(ids)) {
-        const v = document.getElementById(id).value.trim();
-        if (v) params.set(key, v);
-      }
-      if (!params.has("list_price")) return fail("");
-      const mine = ++seq;
-      try {
-        const res = await fetch("/api/v1/plugins/margin-calculator/calculate?" + params, { credentials: "same-origin" });
-        if (mine !== seq) return;
-        if (res.status === 401 && typeof handleAuthError === "function") return handleAuthError("expired");
-        const body = await res.json();
-        if (!res.ok) return fail(typeof body.detail === "string" ? body.detail : "{{ _('Invalid values.') }}");
-        fail("");
-        show(body);
-      } catch (e) {
-        if (mine === seq) fail("{{ _('Calculation failed.') }}");
-      }
+    function run() {
+      const list = parse(document.getElementById(ids.list).value);
+      if (list === null) return fail("");
+      const discount = parse(document.getElementById(ids.discount).value) ?? 0;
+      const vat = parse(document.getElementById(ids.vat).value) ?? 22;
+      const sell = parse(document.getElementById(ids.sell).value);
+      if (Number.isNaN(list) || list < 0) return fail(MSG_LIST);
+      if (Number.isNaN(discount) || discount < 0 || discount > 100) return fail(MSG_DISCOUNT);
+      if (Number.isNaN(vat) || vat < 0) return fail(MSG_VAT);
+      if (sell !== null && (Number.isNaN(sell) || sell < 0)) return fail(MSG_SELL);
+      fail("");
+      show(calculate(list, discount, vat, sell));
     }
 
-    document.getElementById("marginForm").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 250); });
-    document.getElementById("marginForm").addEventListener("submit", (e) => e.preventDefault());
+    const form = document.getElementById("marginForm");
+    form.addEventListener("input", run);
+    form.addEventListener("submit", (e) => e.preventDefault());
   })();
 </script>

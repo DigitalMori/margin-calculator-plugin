@@ -1,16 +1,14 @@
-from typing import Any, Dict, List, Optional
-
-from fastapi import APIRouter
+from typing import Dict, List
 
 from app.core.i18n import N_
-from app.core.plugins import BasePlugin
-from .router import api_router, web_router
+from app.core.plugin_contracts import BasePlugin
 
 PERMISSION = "margin_calculator:use"
+PAGE_SLUG = "calculator"
 
 
 class MarginCalculatorPlugin(BasePlugin):
-    """Back-office margin calculator, listed in the sidebar plugins section."""
+    """Back-office margin calculator. Declares its page and sidebar entry; the ZenShop core serves it."""
 
     id = "margin_calculator"
     name = "Margin Calculator"
@@ -21,17 +19,21 @@ class MarginCalculatorPlugin(BasePlugin):
     def get_permissions(self) -> List[Dict[str, str]]:
         return [{"code": PERMISSION, "description": N_("Use the margin calculator")}]
 
-    def get_api_router(self) -> Optional[APIRouter]:
-        return api_router
+    def get_backoffice_pages(self) -> List[Dict[str, str]]:
+        return [
+            {
+                "slug": PAGE_SLUG,
+                "template": "margin_calculator/templates/margin_calculator.jinja2",
+                "permission": PERMISSION,
+                "active_view": "margin_calculator",
+            }
+        ]
 
-    def get_web_router(self) -> Optional[APIRouter]:
-        return web_router
-
-    def get_navigation_items(self) -> List[Dict[str, Any]]:
+    def get_navigation_items(self) -> List[Dict[str, str]]:
         return [
             {
                 "title": N_("Margin calculator"),
-                "url": "/backoffice/plugins/margin-calculator",
+                "url": "/backoffice/plugins/margin_calculator/" + PAGE_SLUG,
                 "icon": "ti ti-calculator",
                 "active_view": "margin_calculator",
                 "permission": PERMISSION,
