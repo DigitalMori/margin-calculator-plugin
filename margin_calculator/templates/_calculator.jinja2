@@ -2,6 +2,15 @@
     `prefix` keeps element ids unique when both are on the same page; `compact` is the panel layout.
     Import it `with context` so `_` and `script_nonce` are available. -#}
 {% macro calculator(prefix, compact=False) %}
+{#- Fixed colors (not Tailwind emerald/rose: the theme remaps those to the store accent). -#}
+<style>
+  .mc-tone-warn { color: #fbbf24; }
+  .mc-tone-good { color: #4ade80; }
+  .mc-tone-bad { color: #f87171; }
+  html.light-theme .mc-tone-warn { color: #b45309; }
+  html.light-theme .mc-tone-good { color: #15803d; }
+  html.light-theme .mc-tone-bad { color: #b91c1c; }
+</style>
 {% set field_cls = "w-full bg-slate-950/60 border border-white/10 px-3 py-2 text-sm text-white focus:outline-none focus:border-white/30" %}
 {% set box_cls = "flex flex-col gap-3" if compact else "bg-slate-900/60 border border-white/10 p-5 flex flex-col gap-4" %}
 <div id="{{ prefix }}Root" class="{{ 'flex flex-col gap-4' if compact else 'grid gap-5 lg:grid-cols-2' }}">
@@ -27,9 +36,9 @@
       <dt class="text-slate-400">{{ _('Supplier cost (VAT excluded)') }}</dt><dd data-k="supplier_cost_exc_vat" class="text-right text-white font-mono">-</dd>
       <dt class="text-slate-400">{{ _('Break-even price (VAT included)') }}</dt><dd data-k="break_even_price_inc_vat" class="text-right text-white font-mono font-bold">-</dd>
       <dt class="text-slate-400">{{ _('Selling price (VAT excluded)') }}</dt><dd data-k="selling_price_exc_vat" class="text-right text-white font-mono">-</dd>
-      <dt class="text-slate-400">{{ _('Customer discount (%)') }}</dt><dd data-k="customer_discount_percent" class="text-right text-white font-mono">-</dd>
-      <dt class="text-slate-400">{{ _('Net profit') }}</dt><dd data-k="net_profit" class="text-right text-white font-mono font-bold">-</dd>
-      <dt class="text-slate-400">{{ _('VAT payable') }}</dt><dd data-k="net_vat_payable" class="text-right text-white font-mono">-</dd>
+      <dt class="mc-tone-warn">{{ _('Customer discount (%)') }}</dt><dd data-k="customer_discount_percent" class="mc-tone-warn text-right font-mono">-</dd>
+      <dt class="mc-tone-good">{{ _('Net profit') }}</dt><dd data-k="net_profit" class="mc-tone-good text-right font-mono font-bold">-</dd>
+      <dt class="mc-tone-bad">{{ _('VAT payable') }}</dt><dd data-k="net_vat_payable" class="mc-tone-bad text-right font-mono">-</dd>
     </dl>
   </section>
 </div>
