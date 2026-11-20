@@ -59,3 +59,20 @@ def test_italian_catalog_translates_every_message():
     assert translate("Margin calculator") == "Calcolatore di margine"
     assert all(translate(msgid) == msgstr for msgid, msgstr in catalog.items())
     assert get_translator("en")("Margin calculator") == "Margin calculator"
+
+
+def test_floating_calculator_on_other_backoffice_pages(enabled):
+    html = client.get("/backoffice/settings", headers=ADMIN_HEADERS).text
+    assert 'id="mcwToggle"' in html and 'id="mcwListPrice"' in html
+
+
+def test_floating_calculator_hidden_on_the_full_page(enabled):
+    html = client.get(PAGE_URL, headers=ADMIN_HEADERS).text
+    assert 'id="mcListPrice"' in html
+    assert 'id="mcwToggle"' not in html
+
+
+def test_floating_calculator_absent_when_plugin_disabled(monkeypatch):
+    monkeypatch.setitem(plugin_manager._enabled_cache, "margin_calculator", False)
+    html = client.get("/backoffice/settings", headers=ADMIN_HEADERS).text
+    assert 'id="mcwToggle"' not in html

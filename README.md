@@ -30,6 +30,8 @@ In locale: `python tools/build_zip.py --key ~/.zenshop-keys/plugin_signing_key.p
 
 Il plugin dichiara la sua pagina con `get_backoffice_pages()`; il core di ZenShop la serve su `/backoffice/plugins/margin_calculator/calculator` con autenticazione e permessi. Il calcolo gira nel browser.
 
+Dalla 1.1.0 dichiara anche `get_backoffice_overlays()`: un bottone flottante in basso a destra su tutte le pagine del backoffice apre la calcolatrice in un pannello stile chat (non compare sulla pagina completa). Serve un core ZenShop con la capability `PluginBackofficeOverlaysProvider`; i core più vecchi ignorano il bottone e il resto del plugin funziona.
+
 ## Test
 
 `tests/test_margin_calculator_plugin.py` va copiato in `ZenShop/tests/` ed eseguito con pytest.

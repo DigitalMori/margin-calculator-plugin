@@ -16,5 +16,7 @@
   "Enter a valid list price.": "Inserisci un prezzo di listino valido.",
   "The discount must be between 0 and 100.": "Lo sconto deve essere compreso tra 0 e 100.",
   "The VAT rate cannot be negative.": "L'aliquota IVA non può essere negativa.",
-  "The selling price cannot be negative.": "Il prezzo di vendita non può essere negativo."
+  "The selling price cannot be negative.": "Il prezzo di vendita non può essere negativo.",
+  "Open full page": "Apri pagina completa",
+  "Close": "Chiudi"
 }

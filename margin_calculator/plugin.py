@@ -12,7 +12,7 @@ class MarginCalculatorPlugin(BasePlugin):
 
     id = "margin_calculator"
     name = "Margin Calculator"
-    version = "1.0.0"
+    version = "1.1.0"
     description = "Calculates break-even price, net profit and VAT payable from the supplier list price and discount."
     author = "ZenShop Core Team"
 
@@ -26,6 +26,15 @@ class MarginCalculatorPlugin(BasePlugin):
                 "template": "margin_calculator/templates/margin_calculator.jinja2",
                 "permission": PERMISSION,
                 "active_view": "margin_calculator",
+            }
+        ]
+
+    def get_backoffice_overlays(self) -> List[Dict[str, str]]:
+        """Floating calculator button on every backoffice page (needs ZenShop core support)."""
+        return [
+            {
+                "template": "margin_calculator/templates/overlay.jinja2",
+                "permission": PERMISSION,
             }
         ]
 

@@ -1,0 +1,55 @@
+{#- Floating margin calculator: a round button in the bottom-right corner of every backoffice page
+    that opens a chat-like panel. Hidden on the full calculator page. -#}
+{% if active_view != 'margin_calculator' %}
+{% import "margin_calculator/templates/_calculator.jinja2" as calc with context %}
+<div id="mcwDock" class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3 pointer-events-none">
+  <section id="mcwPanel" role="dialog" aria-modal="false" aria-labelledby="mcwTitle" hidden
+           class="hidden pointer-events-auto w-[min(22rem,calc(100vw-2.5rem))] max-h-[calc(100vh-7rem)] flex-col bg-slate-900/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden">
+    <header class="flex items-center gap-2 px-4 py-3 border-b border-white/10 shrink-0">
+      <i class="ti ti-calculator text-lg text-emerald-400"></i>
+      <h2 id="mcwTitle" class="flex-1 text-sm font-semibold text-white">{{ _('Margin calculator') }}</h2>
+      <a href="/backoffice/plugins/margin_calculator/calculator" title="{{ _('Open full page') }}" aria-label="{{ _('Open full page') }}"
+         class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors"><i class="ti ti-arrows-maximize text-base"></i></a>
+      <button type="button" id="mcwClose" title="{{ _('Close') }}" aria-label="{{ _('Close') }}"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"><i class="ti ti-x text-base"></i></button>
+    </header>
+    <div class="p-4 overflow-y-auto">
+      {{ calc.calculator('mcw', compact=True) }}
+    </div>
+  </section>
+
+  <button type="button" id="mcwToggle" aria-controls="mcwPanel" aria-expanded="false" title="{{ _('Margin calculator') }}" aria-label="{{ _('Margin calculator') }}"
+          class="pointer-events-auto w-12 h-12 rounded-full flex items-center justify-center bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-black/40 cursor-pointer transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-emerald-300/60">
+    <i class="ti ti-calculator text-2xl" data-mcw-icon></i>
+  </button>
+</div>
+
+<script nonce="{{ script_nonce() }}">
+  (function () {
+    const panel = document.getElementById("mcwPanel");
+    const toggle = document.getElementById("mcwToggle");
+    const icon = toggle.querySelector("[data-mcw-icon]");
+    const STORAGE_KEY = "zenshop_mcw_open";
+
+    function setOpen(open, focus) {
+      panel.hidden = !open;
+      panel.classList.toggle("hidden", !open);
+      panel.classList.toggle("flex", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      icon.className = (open ? "ti ti-x" : "ti ti-calculator") + " text-2xl";
+      try { sessionStorage.setItem(STORAGE_KEY, open ? "1" : "0"); } catch (e) { /* storage unavailable */ }
+      if (open && focus) document.getElementById("mcwListPrice")?.focus();
+      if (!open && focus) toggle.focus();
+    }
+
+    toggle.addEventListener("click", () => setOpen(panel.hidden, true));
+    document.getElementById("mcwClose").addEventListener("click", () => setOpen(false, true));
+    panel.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false, true); } });
+
+    // Stay open while moving between backoffice pages in the same tab.
+    let remembered = false;
+    try { remembered = sessionStorage.getItem(STORAGE_KEY) === "1"; } catch (e) { /* storage unavailable */ }
+    if (remembered) setOpen(true, false);
+  })();
+</script>
+{% endif %}
