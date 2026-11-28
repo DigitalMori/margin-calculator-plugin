@@ -1,19 +1,16 @@
 {#- Margin calculator form + results, reused by the full page and the floating panel.
     `prefix` keeps element ids unique when both are on the same page; `compact` is the panel layout.
-    Import it `with context` so `_` and `script_nonce` are available. -#}
+    Import it `with context` so `_` and `script_nonce` are available. Behaviour and styles are static files
+    served by the core from the plugin's static/ folder (/plugins/margin_calculator/static/...). -#}
 {% macro calculator(prefix, compact=False) %}
-{#- Fixed colors (not Tailwind emerald/rose: the theme remaps those to the store accent). -#}
-<style>
-  .mc-tone-warn { color: #fbbf24; }
-  .mc-tone-good { color: #4ade80; }
-  .mc-tone-bad { color: #f87171; }
-  html.light-theme .mc-tone-warn { color: #b45309; }
-  html.light-theme .mc-tone-good { color: #15803d; }
-  html.light-theme .mc-tone-bad { color: #b91c1c; }
-</style>
+<link rel="stylesheet" href="/plugins/margin_calculator/static/calculator.css?v=1.2.0">
 {% set field_cls = "w-full bg-slate-950/60 border border-white/10 px-3 py-2 text-sm text-white focus:outline-none focus:border-white/30" %}
 {% set box_cls = "flex flex-col gap-3" if compact else "bg-slate-900/60 border border-white/10 p-5 flex flex-col gap-4" %}
-<div id="{{ prefix }}Root" class="{{ 'flex flex-col gap-4' if compact else 'grid gap-5 lg:grid-cols-2' }}">
+<div id="{{ prefix }}Root" data-mc-root class="{{ 'flex flex-col gap-4' if compact else 'grid gap-5 lg:grid-cols-2' }}"
+     data-msg-list="{{ _('Enter a valid list price.') }}"
+     data-msg-discount="{{ _('The discount must be between 0 and 100.') }}"
+     data-msg-vat="{{ _('The VAT rate cannot be negative.') }}"
+     data-msg-sell="{{ _('The selling price cannot be negative.') }}">
   <form data-mc="form" class="{{ box_cls }}{{ ' grid grid-cols-2 gap-3' if compact else '' }}" novalidate>
     <label class="flex flex-col gap-1 text-xs text-slate-400{{ ' col-span-2' if compact else '' }}">{{ _('List price (VAT included)') }}
       <input id="{{ prefix }}ListPrice" data-mc="list" class="{{ field_cls }}" inputmode="decimal" autocomplete="off" required>
@@ -43,63 +40,5 @@
   </section>
 </div>
 
-<script nonce="{{ script_nonce() }}">
-  (function () {
-    const root = document.getElementById({{ (prefix ~ 'Root') | tojson }});
-    if (!root) return;
-    const field = (name) => root.querySelector(`[data-mc="${name}"]`);
-    const errorEl = field("error");
-    const cells = root.querySelectorAll('[data-mc="results"] [data-k]');
-    const MSG_LIST = {{ _('Enter a valid list price.') | tojson }};
-    const MSG_DISCOUNT = {{ _('The discount must be between 0 and 100.') | tojson }};
-    const MSG_VAT = {{ _('The VAT rate cannot be negative.') | tojson }};
-    const MSG_SELL = {{ _('The selling price cannot be negative.') | tojson }};
-
-    // "1.234,56" / "12,5" / "12.5" -> number, null when empty, NaN when invalid.
-    const parse = (raw) => {
-      const v = raw.trim().replace(/\s/g, "").replace(",", ".");
-      if (v === "") return null;
-      return /^-?\d*\.?\d+$/.test(v) ? Number(v) : NaN;
-    };
-    const round2 = (n) => { const r = Math.round((Math.abs(n) + Number.EPSILON) * 100) / 100 * Math.sign(n); return r === 0 ? 0 : r; };
-    const fmt = (n) => round2(n).toFixed(2);
-
-    function calculate(list, discount, vat, sell) {
-      const mult = 1 + vat / 100;
-      const listExc = list / mult;
-      const costExc = listExc * (1 - discount / 100);
-      const costInc = costExc * mult;
-      const out = { list_price_exc_vat: fmt(listExc), supplier_cost_exc_vat: fmt(costExc), break_even_price_inc_vat: fmt(costInc) };
-      if (sell !== null) {
-        const sellExc = sell / mult;
-        out.selling_price_exc_vat = fmt(sellExc);
-        out.net_profit = fmt(sellExc - costExc);
-        out.net_vat_payable = fmt((sell - sellExc) - (costInc - costExc));
-        out.customer_discount_percent = list > 0 ? fmt((1 - sell / list) * 100) : "0.00";
-      }
-      return out;
-    }
-
-    const show = (data) => cells.forEach((c) => { c.textContent = data && data[c.dataset.k] != null ? data[c.dataset.k] : "-"; });
-    const fail = (msg) => { errorEl.textContent = msg || ""; errorEl.classList.toggle("hidden", !msg); show(null); };
-
-    function run() {
-      const list = parse(field("list").value);
-      if (list === null) return fail("");
-      const discount = parse(field("discount").value) ?? 0;
-      const vat = parse(field("vat").value) ?? 22;
-      const sell = parse(field("sell").value);
-      if (Number.isNaN(list) || list < 0) return fail(MSG_LIST);
-      if (Number.isNaN(discount) || discount < 0 || discount > 100) return fail(MSG_DISCOUNT);
-      if (Number.isNaN(vat) || vat < 0) return fail(MSG_VAT);
-      if (sell !== null && (Number.isNaN(sell) || sell < 0)) return fail(MSG_SELL);
-      fail("");
-      show(calculate(list, discount, vat, sell));
-    }
-
-    const form = field("form");
-    form.addEventListener("input", run);
-    form.addEventListener("submit", (e) => e.preventDefault());
-  })();
-</script>
+<script nonce="{{ script_nonce() }}" src="/plugins/margin_calculator/static/calculator.js?v=1.2.0" defer></script>
 {% endmacro %}
