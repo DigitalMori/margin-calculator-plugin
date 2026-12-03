@@ -12,7 +12,7 @@ class MarginCalculatorPlugin(BasePlugin):
 
     id = "margin_calculator"
     name = "Margin Calculator"
-    version = "1.2.0"
+    version = "1.2.1"
     description = "Calculates break-even price, net profit and VAT payable from the supplier list price and discount."
     author = "ZenShop Core Team"
 
